@@ -97,79 +97,38 @@
       background: rgba(51, 255, 119, 0.04);
     }
 
-    /* Визуальная сцена броска D20 */
+    /* 3D Арена для кубика d20 */
     .dice-arena {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 14px;
-      padding: 10px 0;
+      gap: 12px;
     }
 
-    .d20-stage {
+    .canvas-box {
+      width: 100%;
+      height: 220px;
+      border: 1px solid var(--green);
+      background: radial-gradient(circle at center, rgba(51, 255, 119, 0.08) 0%, rgba(4, 8, 5, 0.95) 85%);
       position: relative;
-      width: 130px;
-      height: 130px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
       cursor: pointer;
-      user-select: none;
+      overflow: hidden;
     }
 
-    .d20-svg {
+    canvas {
       width: 100%;
       height: 100%;
-      stroke: var(--green);
-      fill: rgba(51, 255, 119, 0.08);
-      filter: drop-shadow(0 0 8px rgba(51, 255, 119, 0.35));
-      transition: transform 0.2s, stroke 0.2s, filter 0.2s;
+      display: block;
     }
 
-    .d20-number {
+    .hud-hint {
       position: absolute;
-      font-size: 28px;
-      font-weight: bold;
-      color: var(--green);
-      text-shadow: 0 0 8px rgba(51, 255, 119, 0.6);
+      bottom: 6px;
+      right: 8px;
+      font-size: 11px;
+      color: rgba(51, 255, 119, 0.6);
       pointer-events: none;
     }
-
-    /* Анимация броска */
-    @keyframes diceTumble {
-      0%   { transform: scale(1) rotate(0deg); }
-      20%  { transform: scale(1.25) rotate(75deg) translate(-6px, -8px); }
-      45%  { transform: scale(0.9) rotate(170deg) translate(8px, 6px); }
-      70%  { transform: scale(1.18) rotate(280deg) translate(-4px, 4px); }
-      90%  { transform: scale(0.96) rotate(350deg); }
-      100% { transform: scale(1) rotate(360deg); }
-    }
-
-    .rolling .d20-svg {
-      animation: diceTumble 0.75s cubic-bezier(0.25, 0.8, 0.25, 1);
-      stroke: var(--amber);
-      filter: drop-shadow(0 0 14px rgba(255, 176, 0, 0.7));
-    }
-
-    .rolling .d20-number {
-      color: var(--amber);
-      text-shadow: 0 0 10px rgba(255, 176, 0, 0.8);
-    }
-
-    /* Подсветка критов */
-    .state-crit-win .d20-svg {
-      stroke: var(--green);
-      fill: rgba(51, 255, 119, 0.2);
-      filter: drop-shadow(0 0 16px rgba(51, 255, 119, 0.9));
-    }
-    .state-crit-win .d20-number { color: #ffffff; }
-
-    .state-crit-fail .d20-svg {
-      stroke: var(--red);
-      fill: rgba(255, 59, 59, 0.18);
-      filter: drop-shadow(0 0 16px rgba(255, 59, 59, 0.9));
-    }
-    .state-crit-fail .d20-number { color: var(--red); }
 
     .btn {
       background: transparent;
@@ -275,32 +234,17 @@
   </div>
 
   <div class="block">
-    <h2>04 // ТЕСТ МЕХАНИКИ: ВЗЛОМ ТЕРМИНАЛА (d20)</h2>
+    <h2>04 // ТЕСТ МЕХАНИКИ: ВЗЛОМ ТЕРМИНАЛА (3D d20)</h2>
     <p>Сложность проверки (DC): <strong>14</strong> | Бонус навыка «Компьютеры»: <strong>+3</strong></p>
 
     <div class="dice-arena">
-      <div id="d20Stage" class="d20-stage" onclick="rollD20()" title="Нажмите, чтобы бросить кубик">
-        <svg class="d20-svg" viewBox="0 0 100 100">
-          <!-- Внешний шестиугольник икосаэдра -->
-          <polygon points="50,4 92,27 92,73 50,96 8,73 8,27" stroke-width="2.5"/>
-          <!-- Внутренний центральный треугольник -->
-          <polygon points="50,24 76,68 24,68" stroke-width="1.8"/>
-          <!-- Грани от центра к вершинам -->
-          <line x1="50" y1="4" x2="50" y2="24" stroke-width="1.5"/>
-          <line x1="92" y1="27" x2="50" y2="24" stroke-width="1.5"/>
-          <line x1="92" y1="27" x2="76" y2="68" stroke-width="1.5"/>
-          <line x1="92" y1="73" x2="76" y2="68" stroke-width="1.5"/>
-          <line x1="50" y1="96" x2="76" y2="68" stroke-width="1.5"/>
-          <line x1="50" y1="96" x2="24" y2="68" stroke-width="1.5"/>
-          <line x1="8" y1="73" x2="24" y2="68" stroke-width="1.5"/>
-          <line x1="8" y1="27" x2="24" y2="68" stroke-width="1.5"/>
-          <line x1="8" y1="27" x2="50" y2="24" stroke-width="1.5"/>
-        </svg>
-        <div id="d20Number" class="d20-number">20</div>
+      <div class="canvas-box" onclick="rollD20()" title="Нажмите, чтобы бросить 3D кубик">
+        <canvas id="d20Canvas"></canvas>
+        <span class="hud-hint">3D HOLO-D20 // TAP TO ROLL</span>
       </div>
 
       <button id="rollBtn" class="btn" onclick="rollD20()">[ БРОСИТЬ КУБИК d20 ]</button>
-      <div id="rollResult" class="result-display">Нажмите на кубик или кнопку для проверки навыка...</div>
+      <div id="rollResult" class="result-display">Нажмите на поле с кубиком или кнопку ниже...</div>
     </div>
   </div>
 
@@ -311,54 +255,267 @@
 </div>
 
 <script>
+  const canvas = document.getElementById('d20Canvas');
+  const ctx = canvas.getContext('2d');
+
+  // Геометрия правильного икосаэдра (20 граней)
+  const phi = (1 + Math.sqrt(5)) / 2;
+  const norm = Math.sqrt(1 + phi * phi);
+  const rawVerts = [
+    [-1,  phi,  0], [ 1,  phi,  0], [-1, -phi,  0], [ 1, -phi,  0],
+    [ 0, -1,  phi], [ 0,  1,  phi], [ 0, -1, -phi], [ 0,  1, -phi],
+    [ phi,  0, -1], [ phi,  0,  1], [-phi,  0, -1], [-phi,  0,  1]
+  ];
+  const vertices = rawVerts.map(v => ({ x: v[0] / norm, y: v[1] / norm, z: v[2] / norm }));
+
+  const faces = [
+    [0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11],
+    [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8],
+    [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9],
+    [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]
+  ];
+
+  // Номера от 1 до 20 на гранях (20 и 1 на противоположных)
+  const faceNumbers = [20, 14, 8, 2, 12, 6, 18, 4, 16, 10, 1, 19, 7, 13, 3, 15, 9, 17, 5, 11];
+
+  // Вычисляем нормали каждой грани
+  const faceNormals = faces.map(([a, b, c]) => {
+    const va = vertices[a], vb = vertices[b], vc = vertices[c];
+    const ux = vb.x - va.x, uy = vb.y - va.y, uz = vb.z - va.z;
+    const vx = vc.x - va.x, vy = vc.y - va.y, vz = vc.z - va.z;
+    const nx = uy * vz - uz * vy;
+    const ny = uz * vx - ux * vz;
+    const nz = ux * vy - uy * vx;
+    const len = Math.hypot(nx, ny, nz);
+    return { x: nx / len, y: ny / len, z: nz / len };
+  });
+
   let isRolling = false;
+  let yaw = 0, pitch = 0, roll = 0;
+  let posX = 0, posY = 0, jumpScale = 1;
+  let activeColor = { r: 51, g: 255, b: 119 }; // Зелёный по умолчанию
+  let winningFaceIndex = 0;
+
+  function resizeCanvas() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = rect.width * dpr;
+    canvas.height = rect.height * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  function rotatePoint(p, yw, pt, rl) {
+    // Rotate Y (yaw)
+    let x1 = p.x * Math.cos(yw) + p.z * Math.sin(yw);
+    let y1 = p.y;
+    let z1 = -p.x * Math.sin(yw) + p.z * Math.cos(yw);
+
+    // Rotate X (pitch)
+    let x2 = x1;
+    let y2 = y1 * Math.cos(pt) - z1 * Math.sin(pt);
+    let z2 = y1 * Math.sin(pt) + z1 * Math.cos(pt);
+
+    // Rotate Z (roll)
+    let x3 = x2 * Math.cos(rl) - y2 * Math.sin(rl);
+    let y3 = x2 * Math.sin(rl) + y2 * Math.cos(rl);
+    let z3 = z2;
+
+    return { x: x3, y: y3, z: z3 };
+  }
+
+  function drawScene() {
+    const w = canvas.parentElement.clientWidth;
+    const h = canvas.parentElement.clientHeight;
+    ctx.clearRect(0, 0, w, h);
+
+    // Голографическая сетка пола
+    ctx.strokeStyle = 'rgba(51, 255, 119, 0.12)';
+    ctx.lineWidth = 1;
+    for (let gx = 20; gx < w; gx += 28) {
+      ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+    }
+    for (let gy = 20; gy < h; gy += 28) {
+      ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+    }
+
+    const cx = w / 2 + posX;
+    const cy = h / 2 + posY;
+    const radius = Math.min(w, h) * 0.34 * jumpScale;
+    const fov = 3.2;
+
+    // Проецируем все 12 вершин
+    const projected = vertices.map(v => {
+      const r = rotatePoint(v, yaw, pitch, roll);
+      const scale = fov / (fov - r.z);
+      return {
+        x: cx + r.x * radius * scale,
+        y: cy + r.y * radius * scale,
+        z: r.z
+      };
+    });
+
+    // Сортируем грани от дальних к ближним (алгоритм художника)
+    const renderList = faces.map((f, idx) => {
+      const n = rotatePoint(faceNormals[idx], yaw, pitch, roll);
+      const p0 = projected[f[0]], p1 = projected[f[1]], p2 = projected[f[2]];
+      const avgZ = (p0.z + p1.z + p2.z) / 3;
+      return { f, idx, n, p0, p1, p2, avgZ };
+    }).sort((a, b) => a.avgZ - b.avgZ);
+
+    const { r, g, b } = activeColor;
+
+    renderList.forEach(({ idx, n, p0, p1, p2 }) => {
+      const isFront = n.z > 0;
+      const light = Math.max(0.15, n.z);
+
+      ctx.beginPath();
+      ctx.moveTo(p0.x, p0.y);
+      ctx.lineTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y);
+      ctx.closePath();
+
+      if (isFront) {
+        ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${0.08 + light * 0.22})`;
+        ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${0.45 + light * 0.55})`;
+        ctx.lineWidth = (idx === winningFaceIndex && !isRolling) ? 2.4 : 1.5;
+      } else {
+        // Задние грани видны как полупрозрачный каркас
+        ctx.fillStyle = `rgba(${r}, ${g}, ${b}, 0.02)`;
+        ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, 0.18)`;
+        ctx.lineWidth = 0.9;
+      }
+      ctx.fill();
+      ctx.stroke();
+
+      // Отрисовка числа в центре каждой грани
+      const mx = (p0.x + p1.x + p2.x) / 3;
+      const my = (p0.y + p1.y + p2.y) / 3;
+
+      ctx.save();
+      ctx.translate(mx, my);
+      ctx.font = isFront ? 'bold 13px "Courier New", monospace' : '10px "Courier New", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      if (isFront) {
+        ctx.fillStyle = (idx === winningFaceIndex && !isRolling)
+          ? '#ffffff'
+          : `rgba(${r}, ${g}, ${b}, ${0.35 + light * 0.65})`;
+      } else {
+        // Числа на обратной стороне тоже видны сквозь голограмму
+        ctx.fillStyle = `rgba(${r}, ${g}, ${b}, 0.18)`;
+      }
+      ctx.fillText(faceNumbers[idx], 0, 0);
+      ctx.restore();
+    });
+  }
+
+  // Лёгкое покачивание в режиме ожидания
+  function idleLoop() {
+    if (!isRolling) {
+      drawScene();
+    }
+    requestAnimationFrame(idleLoop);
+  }
+  idleLoop();
 
   function rollD20() {
     if (isRolling) return;
     isRolling = true;
 
-    const stage = document.getElementById('d20Stage');
-    const numDisplay = document.getElementById('d20Number');
-    const box = document.getElementById('rollResult');
     const btn = document.getElementById('rollBtn');
-
+    const box = document.getElementById('rollResult');
     btn.disabled = true;
-    stage.classList.remove('state-crit-win', 'state-crit-fail');
-    stage.classList.add('rolling');
-    box.innerHTML = '<span class="normal-res">Вычисление вероятности...</span>';
 
-    // Быстрая смена чисел во время вращения кубика
-    const shuffleInterval = setInterval(() => {
-      numDisplay.textContent = Math.floor(Math.random() * 20) + 1;
-    }, 55);
+    if (navigator.vibrate) navigator.vibrate(35);
 
-    // Остановка броска через 750 мс
-    setTimeout(() => {
-      clearInterval(shuffleInterval);
-      stage.classList.remove('rolling');
+    // Выбираем случайную грань (0..19)
+    winningFaceIndex = Math.floor(Math.random() * 20);
+    const rolledValue = faceNumbers[winningFaceIndex];
 
-      const d20 = Math.floor(Math.random() * 20) + 1;
-      const bonus = 3;
-      const total = d20 + bonus;
-      const dc = 14;
+    // Вычисляем точные углы, чтобы выпавшая грань встала прямо к зрителю (0, 0, 1)
+    const n = faceNormals[winningFaceIndex];
+    const baseYaw = Math.atan2(-n.x, n.z);
+    const zAfterYaw = Math.hypot(n.x, n.z);
+    const basePitch = Math.atan2(n.y, zAfterYaw);
 
-      numDisplay.textContent = d20;
+    const startYaw = yaw;
+    const startPitch = pitch;
+    const startRoll = roll;
 
-      if (d20 === 20) {
-        stage.classList.add('state-crit-win');
-        box.innerHTML = `<span class="crit-win">КРИТИЧЕСКИЙ УСПЕХ! [d20: 20] — Доступ к секретным архивам Сектора 13 открыт!</span>`;
-      } else if (d20 === 1) {
-        stage.classList.add('state-crit-fail');
-        box.innerHTML = `<span class="crit-fail">КРИТИЧЕСКИЙ ПРОВАЛ! [d20: 1] — Сработала тревога, штурмовики уже в пути!</span>`;
-      } else if (total >= dc) {
-        box.innerHTML = `<span class="crit-win">УСПЕХ! Выпало ${d20} + ${bonus} = ${total} (против DC ${dc}). Терминал взломан.</span>`;
+    // Добавляем 3-4 полных оборота
+    const targetYaw = baseYaw + Math.PI * 2 * (3 + Math.floor(Math.random() * 2));
+    const targetPitch = basePitch + Math.PI * 2 * (3 + Math.floor(Math.random() * 2));
+    const targetRoll = Math.PI * 2 * 2;
+
+    // Случайный вектор броска по арене
+    const maxShiftX = (canvas.parentElement.clientWidth / 2) - 65;
+    const throwDirX = (Math.random() > 0.5 ? 1 : -1) * Math.min(maxShiftX, 55 + Math.random() * 45);
+    const throwDirY = (Math.random() - 0.5) * 36;
+
+    activeColor = { r: 255, g: 176, b: 0 }; // Янтарный во время полёта
+    box.innerHTML = '<span class="normal-res">Бросок d20 в процессе...</span>';
+
+    const duration = 1150;
+    const startTime = performance.now();
+
+    function animateRoll(now) {
+      const elapsed = now - startTime;
+      const t = Math.min(1, elapsed / duration);
+
+      // Плавное замедление (easeOutCubic)
+      const ease = 1 - Math.pow(1 - t, 3);
+
+      yaw = startYaw + (targetYaw - startYaw) * ease;
+      pitch = startPitch + (targetPitch - startPitch) * ease;
+      roll = startRoll + (targetRoll - startRoll) * ease;
+
+      // Траектория отскока по полю и возврата в центр
+      const bounce = Math.abs(Math.sin(t * Math.PI * 2.5)) * (1 - t);
+      posX = Math.sin(t * Math.PI) * throwDirX * (1 - t * 0.65);
+      posY = Math.sin(t * Math.PI) * throwDirY - bounce * 28;
+      jumpScale = 1 + bounce * 0.35;
+
+      drawScene();
+
+      if (t < 1) {
+        requestAnimationFrame(animateRoll);
       } else {
-        box.innerHTML = `<span class="normal-res">НЕУДАЧА. Выпало ${d20} + ${bonus} = ${total} (нужно ${dc}). Доступ заблокирован.</span>`;
-      }
+        // Фиксация результата
+        yaw = baseYaw;
+        pitch = basePitch;
+        roll = 0;
+        posX = 0;
+        posY = 0;
+        jumpScale = 1;
+        isRolling = false;
 
-      btn.disabled = false;
-      isRolling = false;
-    }, 750);
+        const bonus = 3;
+        const total = rolledValue + bonus;
+        const dc = 14;
+
+        if (rolledValue === 20) {
+          activeColor = { r: 51, g: 255, b: 119 };
+          box.innerHTML = `<span class="crit-win">КРИТИЧЕСКИЙ УСПЕХ! [d20: 20] — Доступ к секретным архивам Сектора 13 открыт!</span>`;
+        } else if (rolledValue === 1) {
+          activeColor = { r: 255, g: 59, b: 59 };
+          box.innerHTML = `<span class="crit-fail">КРИТИЧЕСКИЙ ПРОВАЛ! [d20: 1] — Сработала тревога, штурмовики уже в пути!</span>`;
+        } else if (total >= dc) {
+          activeColor = { r: 51, g: 255, b: 119 };
+          box.innerHTML = `<span class="crit-win">УСПЕХ! Выпало ${rolledValue} + ${bonus} = ${total} (против DC ${dc}). Терминал взломан.</span>`;
+        } else {
+          activeColor = { r: 255, g: 176, b: 0 };
+          box.innerHTML = `<span class="normal-res">НЕУДАЧА. Выпало ${rolledValue} + ${bonus} = ${total} (нужно ${dc}). Доступ заблокирован.</span>`;
+        }
+
+        drawScene();
+        btn.disabled = false;
+      }
+    }
+
+    requestAnimationFrame(animateRoll);
   }
 </script>
 
