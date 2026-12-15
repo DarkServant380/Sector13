@@ -97,13 +97,79 @@
       background: rgba(51, 255, 119, 0.04);
     }
 
-    .dice-box {
+    /* Визуальная сцена броска D20 */
+    .dice-arena {
       display: flex;
       flex-direction: column;
-      gap: 10px;
       align-items: center;
-      text-align: center;
+      gap: 14px;
+      padding: 10px 0;
     }
+
+    .d20-stage {
+      position: relative;
+      width: 130px;
+      height: 130px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .d20-svg {
+      width: 100%;
+      height: 100%;
+      stroke: var(--green);
+      fill: rgba(51, 255, 119, 0.08);
+      filter: drop-shadow(0 0 8px rgba(51, 255, 119, 0.35));
+      transition: transform 0.2s, stroke 0.2s, filter 0.2s;
+    }
+
+    .d20-number {
+      position: absolute;
+      font-size: 28px;
+      font-weight: bold;
+      color: var(--green);
+      text-shadow: 0 0 8px rgba(51, 255, 119, 0.6);
+      pointer-events: none;
+    }
+
+    /* Анимация броска */
+    @keyframes diceTumble {
+      0%   { transform: scale(1) rotate(0deg); }
+      20%  { transform: scale(1.25) rotate(75deg) translate(-6px, -8px); }
+      45%  { transform: scale(0.9) rotate(170deg) translate(8px, 6px); }
+      70%  { transform: scale(1.18) rotate(280deg) translate(-4px, 4px); }
+      90%  { transform: scale(0.96) rotate(350deg); }
+      100% { transform: scale(1) rotate(360deg); }
+    }
+
+    .rolling .d20-svg {
+      animation: diceTumble 0.75s cubic-bezier(0.25, 0.8, 0.25, 1);
+      stroke: var(--amber);
+      filter: drop-shadow(0 0 14px rgba(255, 176, 0, 0.7));
+    }
+
+    .rolling .d20-number {
+      color: var(--amber);
+      text-shadow: 0 0 10px rgba(255, 176, 0, 0.8);
+    }
+
+    /* Подсветка критов */
+    .state-crit-win .d20-svg {
+      stroke: var(--green);
+      fill: rgba(51, 255, 119, 0.2);
+      filter: drop-shadow(0 0 16px rgba(51, 255, 119, 0.9));
+    }
+    .state-crit-win .d20-number { color: #ffffff; }
+
+    .state-crit-fail .d20-svg {
+      stroke: var(--red);
+      fill: rgba(255, 59, 59, 0.18);
+      filter: drop-shadow(0 0 16px rgba(255, 59, 59, 0.9));
+    }
+    .state-crit-fail .d20-number { color: var(--red); }
 
     .btn {
       background: transparent;
@@ -124,15 +190,22 @@
       color: var(--bg);
     }
 
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: wait;
+    }
+
     .result-display {
-      font-size: 15px;
-      min-height: 48px;
+      font-size: 14px;
+      min-height: 54px;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 8px;
+      text-align: center;
+      padding: 10px;
       width: 100%;
       border: 1px solid var(--dim);
+      background: rgba(0, 0, 0, 0.45);
     }
 
     .crit-win { color: var(--green); font-weight: bold; }
@@ -204,9 +277,30 @@
   <div class="block">
     <h2>04 // ТЕСТ МЕХАНИКИ: ВЗЛОМ ТЕРМИНАЛА (d20)</h2>
     <p>Сложность проверки (DC): <strong>14</strong> | Бонус навыка «Компьютеры»: <strong>+3</strong></p>
-    <div class="dice-box">
-      <button class="btn" onclick="rollD20()">[ СОВЕРШИТЬ БРОСОК d20 ]</button>
-      <div id="rollResult" class="result-display">Ожидание ввода команды...</div>
+
+    <div class="dice-arena">
+      <div id="d20Stage" class="d20-stage" onclick="rollD20()" title="Нажмите, чтобы бросить кубик">
+        <svg class="d20-svg" viewBox="0 0 100 100">
+          <!-- Внешний шестиугольник икосаэдра -->
+          <polygon points="50,4 92,27 92,73 50,96 8,73 8,27" stroke-width="2.5"/>
+          <!-- Внутренний центральный треугольник -->
+          <polygon points="50,24 76,68 24,68" stroke-width="1.8"/>
+          <!-- Грани от центра к вершинам -->
+          <line x1="50" y1="4" x2="50" y2="24" stroke-width="1.5"/>
+          <line x1="92" y1="27" x2="50" y2="24" stroke-width="1.5"/>
+          <line x1="92" y1="27" x2="76" y2="68" stroke-width="1.5"/>
+          <line x1="92" y1="73" x2="76" y2="68" stroke-width="1.5"/>
+          <line x1="50" y1="96" x2="76" y2="68" stroke-width="1.5"/>
+          <line x1="50" y1="96" x2="24" y2="68" stroke-width="1.5"/>
+          <line x1="8" y1="73" x2="24" y2="68" stroke-width="1.5"/>
+          <line x1="8" y1="27" x2="24" y2="68" stroke-width="1.5"/>
+          <line x1="8" y1="27" x2="50" y2="24" stroke-width="1.5"/>
+        </svg>
+        <div id="d20Number" class="d20-number">20</div>
+      </div>
+
+      <button id="rollBtn" class="btn" onclick="rollD20()">[ БРОСИТЬ КУБИК d20 ]</button>
+      <div id="rollResult" class="result-display">Нажмите на кубик или кнопку для проверки навыка...</div>
     </div>
   </div>
 
@@ -217,22 +311,54 @@
 </div>
 
 <script>
-  function rollD20() {
-    const d20 = Math.floor(Math.random() * 20) + 1;
-    const bonus = 3;
-    const total = d20 + bonus;
-    const dc = 14;
-    const box = document.getElementById('rollResult');
+  let isRolling = false;
 
-    if (d20 === 20) {
-      box.innerHTML = `<span class="crit-win">КРИТИЧЕСКИЙ УСПЕХ! [d20: 20] — Доступ к секретным архивам Сектора 13 открыт!</span>`;
-    } else if (d20 === 1) {
-      box.innerHTML = `<span class="crit-fail">КРИТИЧЕСКИЙ ПРОВАЛ! [d20: 1] — Сработала тревога, штурмовики уже в пути!</span>`;
-    } else if (total >= dc) {
-      box.innerHTML = `<span class="crit-win">УСПЕХ! Выпало ${d20} + ${bonus} = ${total} (против DC ${dc}). Терминал взломан.</span>`;
-    } else {
-      box.innerHTML = `<span class="normal-res">НЕУДАЧА. Выпало ${d20} + ${bonus} = ${total} (нужно ${dc}). Доступ заблокирован.</span>`;
-    }
+  function rollD20() {
+    if (isRolling) return;
+    isRolling = true;
+
+    const stage = document.getElementById('d20Stage');
+    const numDisplay = document.getElementById('d20Number');
+    const box = document.getElementById('rollResult');
+    const btn = document.getElementById('rollBtn');
+
+    btn.disabled = true;
+    stage.classList.remove('state-crit-win', 'state-crit-fail');
+    stage.classList.add('rolling');
+    box.innerHTML = '<span class="normal-res">Вычисление вероятности...</span>';
+
+    // Быстрая смена чисел во время вращения кубика
+    const shuffleInterval = setInterval(() => {
+      numDisplay.textContent = Math.floor(Math.random() * 20) + 1;
+    }, 55);
+
+    // Остановка броска через 750 мс
+    setTimeout(() => {
+      clearInterval(shuffleInterval);
+      stage.classList.remove('rolling');
+
+      const d20 = Math.floor(Math.random() * 20) + 1;
+      const bonus = 3;
+      const total = d20 + bonus;
+      const dc = 14;
+
+      numDisplay.textContent = d20;
+
+      if (d20 === 20) {
+        stage.classList.add('state-crit-win');
+        box.innerHTML = `<span class="crit-win">КРИТИЧЕСКИЙ УСПЕХ! [d20: 20] — Доступ к секретным архивам Сектора 13 открыт!</span>`;
+      } else if (d20 === 1) {
+        stage.classList.add('state-crit-fail');
+        box.innerHTML = `<span class="crit-fail">КРИТИЧЕСКИЙ ПРОВАЛ! [d20: 1] — Сработала тревога, штурмовики уже в пути!</span>`;
+      } else if (total >= dc) {
+        box.innerHTML = `<span class="crit-win">УСПЕХ! Выпало ${d20} + ${bonus} = ${total} (против DC ${dc}). Терминал взломан.</span>`;
+      } else {
+        box.innerHTML = `<span class="normal-res">НЕУДАЧА. Выпало ${d20} + ${bonus} = ${total} (нужно ${dc}). Доступ заблокирован.</span>`;
+      }
+
+      btn.disabled = false;
+      isRolling = false;
+    }, 750);
   }
 </script>
 
